@@ -16,7 +16,7 @@ We present Vision-Braille, the first publicly available end-to-end system for tr
 |---|---|
 | Sentence corpus (r=100) | [`Violet-yo/Chinese-Braille-Dataset-Full-Tone`](https://huggingface.co/datasets/Violet-yo/Chinese-Braille-Dataset-Full-Tone) |
 | Passage corpus (r=100) | [`Violet-yo/Passage-Chinese-Braille-Dataset-Full-Tone`](https://huggingface.co/datasets/Violet-yo/Passage-Chinese-Braille-Dataset-Full-Tone) |
-| Model weights | _to be released_ |
+| Model weights | [`Violet-yo/Vision-Braille-Qwen3-8B`](https://huggingface.co/Violet-yo/Vision-Braille-Qwen3-8B) |
 | Braille OCR | [AngelinaReader](https://github.com/IlyaOvodov/AngelinaReader) (RetinaNet), see [Braille OCR](#braille-ocr) |
 
 ## Result being reproduced
@@ -35,8 +35,8 @@ Inference with vLLM, temperature 0.95, top-p 0.7, top-k 50.
 
 ### 1. Base model
 
-Download `Qwen3-8B` and inject the Braille vocabulary (63 Braille characters plus
-`<BRAILLE_END>` and `<TRANSLATION_END>`), resizing the embedding matrix accordingly:
+Download `Qwen3-8B` and inject the Braille vocabulary (63 Braille characters), resizing the
+embedding matrix accordingly:
 
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://huggingface.co/Qwen/Qwen3-8B models/Qwen3-8B
@@ -48,6 +48,11 @@ python pre_processing/addSpecialTokens.py \
 ```
 
 In mainland China, substitute `https://hf-mirror.com/Qwen/Qwen3-8B`.
+
+This takes the base tokenizer from 151,669 tokens to **151,732**, matching the released
+checkpoint. `<BRAILLE_END>` and `<TRANSLATION_END>` are *not* added to the vocabulary: they
+appear in the training data as ordinary text and are tokenized normally. Passing
+`--add_end_tokens` adds them (vocab 151,734), which will **not** match the released weights.
 
 ### 2. Data
 

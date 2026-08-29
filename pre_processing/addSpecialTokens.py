@@ -9,6 +9,17 @@ parser.add_argument(
 parser.add_argument(
     "--output_dir", help="The path to save the new model", default="./models/Qwen3-8B-Braille"
 )
+# The released checkpoint was built with the 63 braille characters ONLY: its
+# vocab_size is 151732 (= 151669 base + 63). Adding the two end markers to the
+# vocabulary as well yields 151734 and will NOT match the released weights.
+# <BRAILLE_END> / <TRANSLATION_END> appear in the training data as ordinary text
+# and are tokenized normally, so leaving them out of the vocabulary is correct.
+parser.add_argument(
+    "--add_end_tokens",
+    action="store_true",
+    help="Also add <BRAILLE_END>/<TRANSLATION_END> to the vocabulary (vocab 151734). "
+         "Off by default, which reproduces the released checkpoint (vocab 151732).",
+)
 args = parser.parse_args()
 
 model_name = args.original_model_dir
@@ -28,9 +39,11 @@ model = AutoModelForCausalLM.from_pretrained(model_name, trust_remote_code=True)
 # Add special tokens. Updated. 
 new_chars = "⠠⠐⠰⠈⠨⠘⠸⠄⠤⠔⠴⠌⠬⠜⠼⠂⠢⠒⠲⠊⠪⠚⠺⠆⠦⠖⠶⠎⠮⠞⠾⠁⠡⠑⠱⠉⠩⠙⠹⠅⠥⠕⠵⠍⠭⠝⠽⠃⠣⠓⠳⠋⠫⠛⠻⠇⠧⠗⠷⠏⠯⠟⠿"
 new_tokens = list(new_chars)
-new_tokens.append("<BRAILLE_END>")
-new_tokens.append("<TRANSLATION_END>")
-assert len(new_tokens) == 63 + 2
+assert len(new_tokens) == 63
+if args.add_end_tokens:
+    new_tokens.append("<BRAILLE_END>")
+    new_tokens.append("<TRANSLATION_END>")
+    assert len(new_tokens) == 63 + 2
 
 # Add special tokens to the tokenizer
 num_added_toks = tokenizer.add_tokens(new_tokens)
