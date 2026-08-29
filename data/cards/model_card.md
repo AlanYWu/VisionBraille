@@ -63,7 +63,7 @@ braille = "⠎⠕⠄⠊⠄⠐⠕⠄⠵⠖⠄⠛⠳⠆⠛⠾⠂⠙⠡⠆⠃⠔⠄
 
 messages = [
     {"role": "system", "content": "你是一个中国盲文翻译助手，请把通用盲文转换成为汉字。"},
-    {"role": "user", "content": f"请把以下通用盲文转换成为汉字：\nBraille content:\n{braille}<BRAILLE_END>"},
+    {"role": "user", "content": f"请把以下通用盲文转换成为汉字：\n盲文内容是:\n{braille}"},
 ]
 prompt = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
 out = model.generate(**tok(prompt, return_tensors="pt").to(model.device),
@@ -72,8 +72,8 @@ out = model.generate(**tok(prompt, return_tensors="pt").to(model.device),
 print(tok.decode(out[0], skip_special_tokens=True))
 ```
 
-The model replies in the form `对应的中文内容是：\n<Chinese><TRANSLATION_END>`. Strip the
-trailing `<TRANSLATION_END>` marker.
+The model replies in the form `对应的中文内容是：\n<Chinese>`. Strip that nine-character
+prefix to recover the translation.
 
 For batch evaluation, vLLM is what the paper used and is considerably faster.
 
@@ -85,19 +85,23 @@ The system prompt fixes the direction; there are no direction tokens.
 |---|---|
 | Braille → Chinese | `你是一个中国盲文翻译助手，请把通用盲文转换成为汉字。` |
 
-The user turn wraps the Braille and terminates it with `<BRAILLE_END>`. The assistant turn
-opens with `对应的中文内容是：` and terminates with `<TRANSLATION_END>`. These two markers
-mitigate the over-generation and looping seen without an explicit stop condition.
+The user turn is `请把以下通用盲文转换成为汉字：\n盲文内容是:\n{braille}` with nothing appended,
+and the assistant turn opens with `对应的中文内容是：\n`.
+
+Reproduce these strings byte for byte. Note in particular that `盲文内容是:` ends in an ASCII
+colon (`:`) while the instruction and the reply prefix both use the fullwidth `：`. Every one
+of the 331,381 training examples uses exactly this form, so a substitution here is off-distribution.
 
 ## Vocabulary
 
 The tokenizer extends Qwen3-8B with the **63 Chinese Braille cells** used by GF 0019-2018,
 taking it from 151,669 to **151,732** tokens; the embedding matrix is resized to match.
 
-`<BRAILLE_END>` and `<TRANSLATION_END>` are **not** vocabulary entries. They occur in the
-training data as ordinary text and tokenize into several tokens each. If you rebuild the base
-model with `pre_processing/addSpecialTokens.py`, do not pass `--add_end_tokens`: that yields
-vocab 151,734 and will not match these weights.
+`<BRAILLE_END>` and `<TRANSLATION_END>` are **not** vocabulary entries, and they do not occur
+in the training data either. They belong to an earlier experiment lineage and were dropped
+before the runs that produced these weights, so do not put them in your prompts. If you
+rebuild the base model with `pre_processing/addSpecialTokens.py`, do not pass
+`--add_end_tokens`: that yields vocab 151,734 and will not match these weights.
 
 ## Training
 

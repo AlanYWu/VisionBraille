@@ -50,9 +50,10 @@ python pre_processing/addSpecialTokens.py \
 In mainland China, substitute `https://hf-mirror.com/Qwen/Qwen3-8B`.
 
 This takes the base tokenizer from 151,669 tokens to **151,732**, matching the released
-checkpoint. `<BRAILLE_END>` and `<TRANSLATION_END>` are *not* added to the vocabulary: they
-appear in the training data as ordinary text and are tokenized normally. Passing
-`--add_end_tokens` adds them (vocab 151,734), which will **not** match the released weights.
+checkpoint. `<BRAILLE_END>` and `<TRANSLATION_END>` are *not* added to the vocabulary, and
+they do not appear in the training data either; they are a remnant of an earlier experiment
+lineage. Passing `--add_end_tokens` adds them (vocab 151,734), which will **not** match the
+released weights; the flag exists only to reproduce those earlier runs.
 
 ### 2. Data
 

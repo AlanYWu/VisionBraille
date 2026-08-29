@@ -12,8 +12,9 @@ parser.add_argument(
 # The released checkpoint was built with the 63 braille characters ONLY: its
 # vocab_size is 151732 (= 151669 base + 63). Adding the two end markers to the
 # vocabulary as well yields 151734 and will NOT match the released weights.
-# <BRAILLE_END> / <TRANSLATION_END> appear in the training data as ordinary text
-# and are tokenized normally, so leaving them out of the vocabulary is correct.
+# <BRAILLE_END> / <TRANSLATION_END> are a remnant of an earlier experiment lineage.
+# They were dropped before the runs that produced the release and appear nowhere in
+# its training data, so the flag below exists only to reproduce those earlier runs.
 parser.add_argument(
     "--add_end_tokens",
     action="store_true",
@@ -57,7 +58,7 @@ print(example)
 print(tokenizer.decode(tokenizer(example)["input_ids"]))
 
 # Test the added tokens
-text = "⠢⠖⠶ ⠦⠔⠴⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭  ⠽⠵⠮⠐⠼⠫⠯⠄⠷⠾⠾⠡⠬⠠⠤⠨⠌⠆⠰⠣⠿⠜⠹⠈⠪⠳⠻⠘⠸⠲⠒⠆⠂<BRAILLE_END>这是视觉盲文-助力教育公平的工具。<TRANSLATION_END>"
+text = "⠢⠖⠶ ⠦⠔⠴⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭  ⠽⠵⠮⠐⠼⠫⠯⠄⠷⠾⠾⠡⠬⠠⠤⠨⠌⠆⠰⠣⠿⠜⠹⠈⠪⠳⠻⠘⠸⠲⠒⠆⠂这是视觉盲文-助力教育公平的工具。"
 print("Original input",text)
 encoding = tokenizer.encode(text, max_length=100)
 print("Encoded input", encoding)
