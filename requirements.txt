@@ -1,0 +1,25 @@
+# Vision-Braille: training and evaluation dependencies
+#
+# Training uses LLaMA-Factory, which must be installed from source first:
+#     git clone https://github.com/hiyouga/LLaMA-Factory.git
+#     cd LLaMA-Factory && pip install -e .
+#
+# Versions below match the software stack reported in the paper (Appendix,
+# "Training Details"): PyTorch 2.7.0, Transformers 4.52.4, DeepSpeed 0.16.9,
+# vLLM 0.9.2, LLaMA-Factory 0.9.5, CUDA 12.6.
+
+torch==2.7.0
+transformers==4.52.4
+deepspeed==0.16.9
+vllm==0.9.2
+
+# Evaluation metrics
+sacrebleu          # chrF++, TER
+jiwer              # CER
+nltk               # character-level BLEU-4
+rouge-chinese      # ROUGE-1/2/L
+jieba
+fire
+
+# Dataset preparation
+tqdm
